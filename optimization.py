@@ -204,7 +204,7 @@ def optimize_channel_mix(
         method="SLSQP",
         bounds=[(0, 1)] * 4,
         constraints=[{"type": "eq", "fun": lambda shares: np.sum(shares) - 1}],
-        options={"maxiter": 300, "ftol": 1e-9},
+        options={"maxiter": 60, "ftol": 1e-7},
     )
     if result.success and np.isfinite(result.fun):
         candidate = np.clip(result.x, 0, 1)
@@ -215,7 +215,7 @@ def optimize_channel_mix(
 
     # Include reproducible feasible candidates and never return less than baseline.
     rng = np.random.default_rng(42)
-    candidates = rng.dirichlet(np.ones(4), size=5000)
+    candidates = rng.dirichlet(np.ones(4), size=250)
     candidates = np.vstack([initial, candidates])
     for candidate in candidates:
         candidate_profit = evaluate(candidate)
