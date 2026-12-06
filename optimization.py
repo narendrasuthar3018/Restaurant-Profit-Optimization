@@ -47,6 +47,13 @@ def _scenario_row(base_features, params):
         if isinstance(base_features, pd.DataFrame)
         else pd.DataFrame([base_features])
     )
+    # Convert numeric features to float to support decimal scenario values.
+    numeric_columns = row.select_dtypes(include=[np.number]).columns
+    row = row.astype({
+        column: "float64"
+        for column in numeric_columns
+    })
+
     mapping = {
         "InStoreShare": "InStoreShareActual",
         "UE_share": "UberEatsShareActual",
